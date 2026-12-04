@@ -8,9 +8,13 @@ Run locally with::
 can build a fresh app with its own settings, and nothing runs at import time.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.core.config import Settings, get_settings
+from app.core.db import PostgresCheck, create_engine, create_sessionmaker
 from app.core.errors import register_error_handlers
 from app.core.health import HealthCheck
 from app.core.health import router as health_router
@@ -26,7 +30,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings)
 
+    # One connection pool per app. Creating it doesn't connect yet.
+    engine = create_engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Code before `yield` runs when the server starts, after it when it stops.
+        yield
+        # Close pooled connections cleanly so Postgres isn't left with stale ones.
+        await engine.dispose()
+
     app = FastAPI(
+        lifespan=lifespan,
         title=settings.app_name,
         version=settings.git_sha,
         # The OpenAPI schema is the contract the web app's types are generated from.
@@ -39,7 +54,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Shared objects live on app.state so routes and tests can reach them
     # without global variables.
     app.state.settings = settings
-    health_checks: dict[str, HealthCheck] = {}
+    app.state.engine = engine
+    app.state.sessionmaker = create_sessionmaker(engine)
+    health_checks: dict[str, HealthCheck] = {"postgres": PostgresCheck(engine)}
     app.state.health_checks = health_checks
 
     register_error_handlers(app)

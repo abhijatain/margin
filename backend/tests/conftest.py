@@ -1,24 +1,60 @@
 """Shared test fixtures.
 
 API tests are black-box: they build the real app and call it over HTTP, the
-same way the web app does. They never call internal functions directly.
+same way the web app does. They run against a real Postgres (the test
+database), migrated once at the start of the test run.
 """
 
 from collections.abc import Iterator
 
 import pytest
+from alembic import command
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import OperationalError
 
+from app import models as _all_models  # noqa: F401  # registers every table on Base.metadata
 from app.core.config import Settings
+from app.core.db import Base
 from app.main import create_app
+from tests.helpers import TEST_DATABASE_URL, alembic_config, make_settings
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrated_database() -> None:
+    """Bring the test database up to the latest migration, once per test run."""
+    try:
+        engine = create_engine(TEST_DATABASE_URL, connect_args={"connect_timeout": 3})
+        with engine.connect():
+            pass
+        engine.dispose()
+    except OperationalError:
+        pytest.exit(
+            "Can't reach the test database. Start Postgres and create margin_test "
+            "(see backend/README.md), or set TEST_DATABASE_URL.",
+            returncode=2,
+        )
+    command.upgrade(alembic_config(), "head")
+
+
+@pytest.fixture(autouse=True)
+def _empty_tables() -> Iterator[None]:
+    """Every test starts with empty tables: whatever a test saved is deleted after it."""
+    yield
+    tables = [table.name for table in Base.metadata.sorted_tables]
+    if not tables:
+        return
+    engine = create_engine(TEST_DATABASE_URL)
+    with engine.begin() as connection:
+        # TRUNCATE is much faster than DELETE; CASCADE follows foreign keys.
+        connection.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+    engine.dispose()
 
 
 @pytest.fixture
 def settings() -> Settings:
-    # Built explicitly (not from the environment), so a developer's own
-    # APP_ENV or LOG_LEVEL can't change test results.
-    return Settings(app_env="test", log_level="WARNING", log_json=False, git_sha="test-sha")
+    return make_settings()
 
 
 @pytest.fixture

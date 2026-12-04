@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -57,6 +58,13 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_json: bool = True
 
+    # Database. The URL contains the password, so it's a SecretStr and has no
+    # default: staging/production must set DATABASE_URL, or the app won't start.
+    database_url: SecretStr
+    db_pool_size: int = 5
+    db_connect_timeout_seconds: int = 3
+    db_echo: bool = False  # log every SQL statement (very noisy; local debugging only)
+
     # Git commit of the running build. Set by the Docker build; saved with
     # every analysis run for lineage (ADR 0006).
     git_sha: str = "unknown"
@@ -80,8 +88,18 @@ class Settings(BaseSettings):
             YamlConfigSettingsSource(settings_cls, yaml_file=config_dir / "base.yaml"),
         )
 
+    @classmethod
+    def load(cls) -> "Settings":
+        """Read settings from the YAML files and environment variables.
+
+        Use this instead of ``Settings()``. Required fields such as
+        ``database_url`` come from files or the environment, which type
+        checkers can't see, so the one ignore comment lives here.
+        """
+        return cls()  # pyright: ignore[reportCallIssue]
+
 
 @lru_cache
 def get_settings() -> Settings:
     """The process-wide settings, read once. Tests build their own ``Settings`` instead."""
-    return Settings()
+    return Settings.load()
