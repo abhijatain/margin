@@ -15,6 +15,14 @@ docker exec margin-postgres createdb -U margin margin_test    # database for tes
 
 These credentials only work on your own machine and match `config/local.yaml` and `config/test.yaml`. A later PR replaces this with `docker compose up`.
 
+## Tell the app it's on your laptop
+
+Without `APP_ENV`, the app assumes **production** (safe defaults, no local database). Set it once in your shell:
+
+```bash
+echo 'export APP_ENV=local' >> ~/.zshrc && source ~/.zshrc
+```
+
 ## Everyday commands
 
 ```bash

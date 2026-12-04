@@ -78,8 +78,12 @@ def create_engine(settings: Settings) -> AsyncEngine:
         # restart doesn't turn into errors for the next few requests.
         pool_pre_ping=True,
         echo=settings.db_echo,  # log every SQL statement; local debugging only
-        # Give up connecting after a few seconds instead of hanging the request.
-        connect_args={"connect_timeout": settings.db_connect_timeout_seconds},
+        connect_args={
+            # Give up connecting after a few seconds instead of hanging the request.
+            "connect_timeout": settings.db_connect_timeout_seconds,
+            # Applied to every connection in the pool: cancel runaway queries.
+            "options": f"-c statement_timeout={settings.db_statement_timeout_ms}",
+        },
     )
 
 
@@ -102,7 +106,12 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 # Use this as an endpoint parameter type to get the request's session:
 #     async def create_task(..., session: DbSession) -> TaskOut:
-DbSession = Annotated[AsyncSession, Depends(get_session)]
+#
+# scope="function" is essential: it makes FastAPI run the commit right after the
+# endpoint returns and BEFORE the response is sent. With the default, the commit
+# happens after the client has already received "200 OK", so a failed commit
+# would tell the client its data was saved when it wasn't.
+DbSession = Annotated[AsyncSession, Depends(get_session, scope="function")]
 
 
 class PostgresCheck:

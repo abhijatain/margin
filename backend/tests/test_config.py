@@ -97,3 +97,14 @@ def test_database_password_is_hidden_when_printed() -> None:
 
     assert "p@localhost" not in repr(settings)
     assert "p@localhost" not in str(settings.database_url)
+
+
+def test_app_env_defaults_to_production(config_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # A server that forgets APP_ENV must not get laptop settings (debug, local DB).
+    monkeypatch.delenv("APP_ENV")
+    (config_dir / "local.yaml").write_text("debug: true\n")
+
+    settings = Settings.load()
+
+    assert settings.app_env == "production"
+    assert settings.debug is False
