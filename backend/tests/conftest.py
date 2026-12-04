@@ -5,7 +5,7 @@ same way the web app does. They run against a real Postgres (the test
 database), migrated once at the start of the test run.
 """
 
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 
 import pytest
 from alembic import command
@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app import models as _all_models  # noqa: F401  # registers every table on Base.metadata
 from app.core.config import Settings
@@ -29,10 +30,14 @@ def _migrated_database() -> None:
         with engine.connect():
             pass
         engine.dispose()
-    except OperationalError:
+    except OperationalError as exc:
+        # Show the real reason (refused, wrong password, no such database…),
+        # without the URL, which contains the password.
+        reason = str(exc.orig).strip().splitlines()[0] if exc.orig else type(exc).__name__
         pytest.exit(
-            "Can't reach the test database. Start Postgres and create margin_test "
-            "(see backend/README.md), or set TEST_DATABASE_URL.",
+            f"Can't connect to the test database: {reason}\n"
+            "Start Postgres and create margin_test (see backend/README.md), "
+            "or set TEST_DATABASE_URL.",
             returncode=2,
         )
     command.upgrade(alembic_config(), "head")
@@ -50,6 +55,24 @@ def _empty_tables() -> Iterator[None]:
         # TRUNCATE is much faster than DELETE; CASCADE follows foreign keys.
         connection.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
     engine.dispose()
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    """Run `@pytest.mark.anyio` async tests on asyncio, like the app itself."""
+    return "asyncio"
+
+
+@pytest.fixture
+async def session() -> AsyncIterator[AsyncSession]:
+    """A database session for tests that call core functions directly.
+
+    Changes are committed only if the test commits; `_empty_tables` cleans up after.
+    """
+    engine = create_async_engine(TEST_DATABASE_URL)
+    async with AsyncSession(engine, expire_on_commit=False) as db_session:
+        yield db_session
+    await engine.dispose()
 
 
 @pytest.fixture

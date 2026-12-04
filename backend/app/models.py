@@ -4,6 +4,6 @@ Alembic imports this file to know what the database should look like. When a
 module gets a ``models.py``, add one import line here, e.g.::
 
     from app.modules.tasks import models as tasks_models  # noqa: F401
-
-There are no tables yet; the first ones arrive with data lineage.
 """
+
+from app.core import lineage  # noqa: F401  # lineage_links
