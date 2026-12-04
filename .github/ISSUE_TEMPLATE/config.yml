@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help with setup
+    url: https://github.com/abhijatain/margin/discussions/categories/q-a
+    about: Ask in Discussions so the answer helps others too.
+  - name: Idea or early proposal
+    url: https://github.com/abhijatain/margin/discussions/categories/ideas
+    about: Talk it through before it becomes a feature request.
+  - name: Security vulnerability
+    url: https://github.com/abhijatain/margin/security/advisories/new
+    about: Report privately. Never open a public issue for security problems.

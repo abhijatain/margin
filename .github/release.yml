@@ -1,0 +1,20 @@
+# Groups pull requests in auto-generated release notes by label.
+changelog:
+  exclude:
+    labels: ["skip-changelog"]
+    authors: ["dependabot[bot]"]
+  categories:
+    - title: Breaking changes
+      labels: ["breaking"]
+    - title: New features
+      labels: ["type: feature"]
+    - title: Bug fixes
+      labels: ["type: bug"]
+    - title: Security
+      labels: ["type: security"]
+    - title: Consultant knowledge
+      labels: ["type: knowledge"]
+    - title: Documentation
+      labels: ["type: docs"]
+    - title: Other changes
+      labels: ["*"]

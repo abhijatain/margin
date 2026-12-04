@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest something new, written as a user story
+title: "feat: "
+labels: ["type: feature", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Features start from a real business problem. For early or open-ended ideas, a [Discussion](../discussions/categories/ideas) is a better place.
+        Check the [roadmap](https://github.com/users/abhijatain/projects/1) and [open issues](../issues) first; it may already be planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or impossible for a business owner today? Who are they, and how often does it happen?
+      placeholder: A kirana owner gets most orders on WhatsApp and writes them in a notebook, so the app never sees those sales.
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: "As a … I want … so that …"
+      placeholder: As a shop owner, I want to photograph my order notebook, so that phone and WhatsApp orders count in my sales.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Given / When / Then. How will we know it's done?
+      placeholder: |
+        - Given a clear photo of a notebook page, when I upload it, then each order line appears for me to check before saving.
+        - Given a line the app can't read, when it shows the preview, then that line is marked for me to fix.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+  - type: dropdown
+    id: business
+    attributes:
+      label: Which businesses does this help?
+      multiple: true
+      options:
+        - All small businesses
+        - Shops (retail, kirana, pharmacy…)
+        - Online stores
+        - Restaurants and food
+        - Service businesses (rental, repair, salon…)
+        - Wholesale and distribution
+        - Other
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I'd like to help build this
