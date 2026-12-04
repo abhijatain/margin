@@ -323,10 +323,19 @@ flowchart LR
 
 ### The lineage table
 
-One table, `lineage_links`, records every edge: `from_type, from_id → to_type, to_id`, a `relation` (`used`, `produced`, `cites`, `addresses`, `tested_by`, `replaced_by`), `business_id` and `created_at`. The model follows the W3C PROV idea of things, activities and who did them.
+One table, `lineage_links`, records every edge: `from_type, from_id → to_type, to_id`, a `relation`, `business_id` and `created_at`. Every edge points **the way information flows**, from the thing used to the thing made from it:
 
-- Links are written by service code **in the same transaction** as the row they describe, through one helper: `core.lineage.link(...)`.
-- Links are never edited. If something is replaced, a new `replaced_by` link is added.
+| Relation | Example |
+|---|---|
+| `produced` | source → data version; analysis run → result |
+| `used_by` | data version → analysis run or AI step |
+| `evidence_for` | result → diagnosis cause |
+| `addressed_by` | cause → task |
+| `tested_by` | task → test |
+| `replaced_by` | old record version → new version | The model follows the W3C PROV idea of things, activities and who did them.
+
+- Links are written by service code **in the same transaction** as the row they describe, through one helper: `core.lineage.link(...)`. Recording the same link twice stores it once.
+- Links are never edited or deleted: a Postgres trigger (`margin_append_only`) rejects it. The only exception is deleting personal data, which first calls `core.lineage.allow_rewrite()` for that one transaction. If something is replaced, a new `replaced_by` link is added.
 - Queries walk the graph in both directions:
   - **Backward** ("why did you recommend this?"): task → cause → results → data version → sources.
   - **Forward** ("this upload had wrong dates; what did it affect?"): source → data versions → runs → diagnoses → tasks → tests. Affected items are marked **"Needs re-checking"** and their runs can be repeated on the corrected data.
@@ -410,7 +419,7 @@ web/
 | Value types used at the edges (no raw `str` for phones, money, emails in schemas) | Architecture test scanning Pydantic schemas |
 | Analyses are pure functions (no database, network or clock) | `import-linter`: `analytics.analyses` may import only `core.types`, pandas, numpy, statsmodels, scikit-learn, LightGBM, statsforecast |
 | Numbers in AI replies come from analysis or tool results | Gate in the consultant workflow, plus eval cases |
-| Canonical records and lineage links are append-only | Architecture test: repositories for these tables expose no update or delete; a Postgres trigger rejects `UPDATE` except setting `replaced_by` |
+| Canonical records and lineage links are append-only | Postgres trigger `margin_append_only` rejects `UPDATE` and `DELETE` unless the transaction called `allow_rewrite()` (lineage links from v0.1; canonical records from v0.4, which also permit setting `replaced_by`) |
 | Every run, AI step and decision has lineage | Integration tests check that creating each one also creates its `lineage_links` rows |
 | Jobs created only through the outbox | `import-linter`: business code must not import Celery directly |
 | Rule files can't be loosened quietly | `CODEOWNERS` requires the owner's approval for `CLAUDE.md`, `.claude/`, `.importlinter`, lint configs and `tests/architecture/` |
