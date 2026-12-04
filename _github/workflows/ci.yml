@@ -1,0 +1,64 @@
+# Runs on every pull request and on every push to develop/main.
+# A PR can only be merged when these checks pass (set as "required" in branch protection).
+# The commands match what you run locally, so CI never surprises you.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+# Read-only token: CI only needs to read the code.
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run that's still going for the old commit.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      # --locked fails if uv.lock is out of date with pyproject.toml,
+      # so nobody can forget to commit the lockfile.
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check formatting
+        run: uv run ruff format --check .
+
+      - name: Lint
+        # github format: problems appear as comments on the PR's changed lines.
+        run: uv run ruff check --output-format=github .
+
+      - name: Type check (mypy)
+        run: uv run mypy app tests
+
+      - name: Type check (pyright)
+        run: uv run pyright
+
+      - name: Tests with coverage
+        # Fails if coverage drops below fail_under in pyproject.toml.
+        run: uv run pytest --cov
+
+      - name: Check dependencies for known vulnerabilities
+        # Audits exactly the versions in uv.lock (app + dev tools).
+        run: |
+          uv export --frozen --format requirements-txt --no-emit-project > "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --progress-spinner off

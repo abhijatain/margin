@@ -1,0 +1,61 @@
+# Checks on the pull request itself, not the code.
+name: PR hygiene
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional Commit title
+    runs-on: ubuntu-latest
+    steps:
+      # We squash-merge, so the PR title becomes the commit message on develop
+      # and the line in the release notes. It must follow Conventional Commits:
+      # "feat: …", "fix: …", "docs: …" and so on.
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            test
+            refactor
+            perf
+            chore
+            ci
+            build
+            revert
+            knowledge
+
+  dco:
+    name: Commits signed off (DCO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, to list the PR's commits
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      # Every commit must carry "Signed-off-by:" (git commit -s), confirming the
+      # author has the right to contribute it under the project's licence.
+      # Merge commits (e.g. from GitHub's "Update branch" button) are skipped.
+      - name: Check Signed-off-by on every commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            if ! git log -1 --format=%B "$sha" | grep -q '^Signed-off-by: '; then
+              echo "::error::Commit ${sha:0:7} is not signed off. Fix: git rebase --signoff origin/${{ github.base_ref }} && git push --force-with-lease"
+              missing=1
+            fi
+          done
+          exit $missing

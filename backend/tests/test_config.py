@@ -61,3 +61,17 @@ def test_invalid_value_is_rejected_at_startup(monkeypatch: pytest.MonkeyPatch) -
 
     with pytest.raises(ValueError, match="log_level"):
         Settings()
+
+
+def test_get_settings_reads_once_and_reuses_the_result(
+    config_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.core.config import get_settings
+
+    get_settings.cache_clear()
+    first = get_settings()
+    monkeypatch.setenv("LOG_LEVEL", "ERROR")  # a later change is not picked up…
+
+    assert get_settings() is first  # …because settings are read once per process
+    assert first.app_name == "FromBase"
+    get_settings.cache_clear()  # don't leak this instance into other tests

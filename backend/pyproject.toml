@@ -16,6 +16,8 @@ dependencies = [
 dev = [
     "httpx2>=2.18.0",
     "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
+    "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
@@ -35,6 +37,11 @@ target-version = "py312"
 # Defaults (E, F) plus: B = likely bugs, S = security, UP = modern syntax,
 # SIM = simpler code, PT = pytest style, I = sorted imports.
 select = ["E", "F", "B", "S", "UP", "SIM", "PT", "I"]
+
+[tool.ruff.lint.isort]
+# Always treat our own package as first-party, so imports sort the same way
+# whether ruff runs from backend/, the repo root or an editor.
+known-first-party = ["app"]
 
 [tool.ruff.lint.per-file-ignores]
 # Tests may use bare `assert`, which the security rules (S101) flag in app code.
@@ -62,3 +69,5 @@ source = ["app"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+# CI fails if total branch coverage drops below this. Raise it over time, never lower it.
+fail_under = 80
