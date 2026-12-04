@@ -37,7 +37,10 @@ def _config_dir() -> Path:
 def _app_env() -> str:
     # APP_ENV picks which YAML file to load, so it has to be read before the
     # Settings object exists. It is validated again as a normal field below.
-    return os.environ.get("APP_ENV", "local")
+    # Defaults to "production", the safest choice: a server that forgets to set
+    # APP_ENV must never start with laptop settings (debug on, local database).
+    # On your own machine, set APP_ENV=local (see backend/README.md).
+    return os.environ.get("APP_ENV", "production")
 
 
 class Settings(BaseSettings):
@@ -50,7 +53,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Margin"
-    app_env: AppEnv = "local"
+    app_env: AppEnv = "production"
     debug: bool = False
 
     # Logging: JSON lines in staging/production (machine-readable), pretty
@@ -63,6 +66,9 @@ class Settings(BaseSettings):
     database_url: SecretStr
     db_pool_size: int = 5
     db_connect_timeout_seconds: int = 3
+    # Postgres cancels any single query running longer than this, so one slow
+    # or stuck query can't hold a connection (and a user's request) forever.
+    db_statement_timeout_ms: int = 30_000
     db_echo: bool = False  # log every SQL statement (very noisy; local debugging only)
 
     # Git commit of the running build. Set by the Docker build; saved with
