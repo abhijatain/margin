@@ -1,0 +1,64 @@
+[project]
+name = "margin-backend"
+version = "0.1.0"
+description = "Margin backend: FastAPI API for the AI business consultant"
+license = "AGPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.1",
+    "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
+    "structlog>=26.1.0",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+# ---------------------------------------------------------------------------
+# Tool configuration. CI runs the same commands, so these settings are the
+# single source of truth for formatting, linting, typing and tests.
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# Defaults (E, F) plus: B = likely bugs, S = security, UP = modern syntax,
+# SIM = simpler code, PT = pytest style, I = sorted imports.
+select = ["E", "F", "B", "S", "UP", "SIM", "PT", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests may use bare `assert`, which the security rules (S101) flag in app code.
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pyright]
+# Point editors' Python language server (Pyright / Basedpyright, used by VS Code
+# and Neovim) at uv's environment in .venv, so imports like `fastapi` resolve.
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

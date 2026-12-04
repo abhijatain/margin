@@ -1,0 +1,4 @@
+# Your laptop: readable logs and debug mode.
+debug: true
+log_level: DEBUG
+log_json: false

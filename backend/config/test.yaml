@@ -1,0 +1,3 @@
+# Automated tests: keep output quiet so failures stand out.
+log_level: WARNING
+log_json: false
