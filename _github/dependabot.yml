@@ -1,0 +1,24 @@
+# Opens PRs to update dependencies. Updates go to develop, like any other change.
+# More ecosystems (npm for web/, docker) are added in the PRs that create them.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    # One PR for all minor/patch updates instead of one per package.
+    groups:
+      python-minor:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
