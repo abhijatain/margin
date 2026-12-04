@@ -1,3 +1,8 @@
 # Automated tests: keep output quiet so failures stand out.
 log_level: WARNING
 log_json: false
+
+# Development-only database on your own machine (see backend/README.md).
+# The password here is not a secret: it only works on localhost. Staging and
+# production set DATABASE_URL as an environment variable instead.
+database_url: postgresql+psycopg://margin:margin@localhost:5432/margin_test
