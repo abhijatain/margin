@@ -1,0 +1,6 @@
+# Defaults for every environment. Override per environment in <APP_ENV>.yaml,
+# or per server with environment variables (which always win).
+# Never put secrets in these files: they are committed to git.
+app_name: Margin
+log_level: INFO
+log_json: true
