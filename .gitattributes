@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.pdf   binary
+*.xlsx  binary
+*.ico   binary
+
+# Generated files: collapsed in GitHub diffs and left out of language stats
+backend/uv.lock          linguist-generated=true
+web/pnpm-lock.yaml       linguist-generated=true
+web/src/lib/api/schema.ts linguist-generated=true
+docs/**                  linguist-documentation=true

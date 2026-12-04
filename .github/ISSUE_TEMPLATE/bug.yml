@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in Margin is broken or behaves wrongly
+title: "fix: "
+labels: ["type: bug", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please search [existing issues](../issues) first.
+        **Security problems:** don't report here, see [SECURITY.md](../blob/develop/SECURITY.md).
+        **Never paste real customer or business data** (names, phone numbers, sales figures). Use made-up examples.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+      placeholder: When I upload a sales sheet with dates like 05/03/2026, they are read as 3 May instead of 5 March.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to Data → Upload
+        2. Upload the attached sample file
+        3. Look at the Date column in the preview
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Accounts and login
+        - Business setup / intake questions
+        - Data upload (Excel/CSV)
+        - Photos of notes and bills
+        - Problems and diagnosis
+        - Tasks and plans
+        - Tests and results
+        - Consultant chat
+        - Services
+        - Self-hosting / deployment
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where are you running it?
+      options:
+        - Hosted version
+        - Self-hosted (Docker)
+        - Local development
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Shown in Settings → About, or `git rev-parse --short HEAD`.
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on Android, Safari on iPhone 15…
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or sample files
+      description: Remove any personal or business data first.

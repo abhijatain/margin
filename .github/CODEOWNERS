@@ -1,0 +1,32 @@
+# Maintainers who must review changes to these paths.
+# Add more maintainers here later (e.g. @other-user or @org/backend).
+# Later rules win over earlier ones.
+
+*                                   @abhijatain
+
+# Rules that guard the codebase (agent instructions, CI, lint and architecture config)
+/CLAUDE.md                          @abhijatain
+/AGENTS.md                          @abhijatain
+/.claude/                           @abhijatain
+/.github/                           @abhijatain
+/backend/pyproject.toml             @abhijatain
+/backend/.importlinter              @abhijatain
+/backend/tests/architecture/        @abhijatain
+/web/eslint.config.mjs              @abhijatain
+
+# Security-sensitive code
+/backend/app/modules/accounts/      @abhijatain
+/backend/app/core/security/         @abhijatain
+
+# The AI consultant: prompts, playbooks and evaluations
+/backend/app/modules/consultant/    @abhijatain
+/evals/                             @abhijatain
+
+# Database migrations
+/backend/migrations/                @abhijatain
+
+# Project policy
+/LICENSE                            @abhijatain
+/GOVERNANCE.md                      @abhijatain
+/SECURITY.md                        @abhijatain
+/docs/adr/                          @abhijatain
