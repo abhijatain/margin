@@ -1,0 +1,18 @@
+/* Global styles. Theme values live in lib/design/tokens.css; don't add colours here. */
+@import "tailwindcss";
+@import "../lib/design/tokens.css";
+
+@layer base {
+  html {
+    @apply bg-page text-ink font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+  /* Visible keyboard focus everywhere (accessibility) */
+  :focus-visible {
+    @apply outline-ink outline-2 outline-offset-2;
+  }
+}

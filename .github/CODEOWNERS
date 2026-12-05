@@ -13,6 +13,9 @@
 /backend/.importlinter              @abhijatain
 /backend/tests/architecture/        @abhijatain
 /web/eslint.config.mjs              @abhijatain
+/web/tsconfig.json                  @abhijatain
+/web/vitest.config.mts              @abhijatain
+/web/package.json                   @abhijatain
 
 # Security-sensitive code
 /backend/app/modules/accounts/      @abhijatain

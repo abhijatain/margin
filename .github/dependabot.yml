@@ -1,5 +1,5 @@
 # Opens PRs to update dependencies. Updates go to develop, like any other change.
-# More ecosystems (npm for web/, docker) are added in the PRs that create them.
+# More ecosystems (docker) are added in the PRs that create them.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -12,6 +12,27 @@ updates:
     groups:
       python-minor:
         update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: npm # also handles pnpm (reads pnpm-lock.yaml)
+    directory: /web
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      web-minor:
+        update-types: [minor, patch]
+    ignore:
+      # Held back on purpose; see web/README.md "Version pins".
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Stay on the Node 24 LTS types until .nvmrc moves.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: chore
 
