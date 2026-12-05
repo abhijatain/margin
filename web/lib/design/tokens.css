@@ -1,0 +1,68 @@
+/*
+ * ============================================================================
+ *  MARGIN THEME: the only place colours, fonts, corners and shadows are set.
+ * ============================================================================
+ *
+ * Change a value here and the whole app follows. Nothing else in web/ may hard-code
+ * a colour or font (test/theme.test.ts fails the build if it does).
+ *
+ * Names describe the job, not the look, so a value can change without renaming
+ * anything: "page" stays "page" even if it stops being cream.
+ *
+ * Tailwind turns each variable into classes:
+ *   --color-page   → bg-page, text-page, border-page …
+ *   --font-display → font-display
+ *   --radius-card  → rounded-card
+ *   --shadow-jelly → shadow-jelly
+ */
+
+/* ---- Fonts: self-hosted from npm, so pages never call Google ------------------
+ * To change a font: install it (pnpm add @fontsource-variable/<name>), swap the
+ * import below, and update --font-display / --font-sans further down. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@theme {
+  /* Switch off Tailwind's built-in colours and fonts (bg-red-500, font-serif …),
+   * so only the values below can be used. */
+  --color-*: initial;
+  --font-*: initial;
+
+  /* ---- Surfaces ---------------------------------------------------------- */
+  --color-page: #f4f0e8; /* page background (cream) */
+  --color-surface: #fffdf8; /* cards, panels, inputs */
+  --color-line: #e3dccd; /* borders and dividers */
+
+  /* ---- Text -------------------------------------------------------------- */
+  --color-ink: #1d1b16; /* main text */
+  --color-ink-soft: #4a453a; /* secondary text */
+  --color-ink-muted: #6b6557; /* hints, labels, timestamps */
+
+  /* ---- Brand: main buttons and highlights -------------------------------- */
+  --color-primary: #ff8fc7; /* main action (pink) */
+  --color-primary-soft: #ffe3f1; /* light pink fill */
+  --color-primary-ink: #7a1f4c; /* text on primary-soft */
+
+  /* ---- Meanings: each a light fill plus a text colour readable on it ------
+   * Contrast of each *-ink on its fill must stay at least 4.5:1 (WCAG AA). */
+  --color-good: #e2f5ea; /* done, healthy, improved (mint) */
+  --color-good-ink: #0f5132;
+  --color-warning: #fff1cc; /* needs attention (butter) */
+  --color-warning-ink: #6b4e00;
+  --color-info: #e8eefc; /* information, neutral highlight (blue) */
+  --color-info-ink: #1f3a7a;
+  --color-neutral: #f1ece2; /* quiet, secondary (sand) */
+  --color-neutral-ink: #4a453a;
+
+  /* ---- Type -------------------------------------------------------------- */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; /* versions, IDs */
+
+  /* ---- Shape ------------------------------------------------------------- */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  /* The "jelly" press: a darker band inside the bottom edge of buttons and pills */
+  --shadow-jelly: inset 0 -4px 0 rgb(0 0 0 / 0.14);
+}

@@ -37,7 +37,7 @@ make setup
 make up        # web on http://localhost:3000, API on http://localhost:8000/docs
 ```
 
-For editing backend code outside Docker, install [uv](https://docs.astral.sh/uv/); for the web app, install Node.js 22+ and [pnpm](https://pnpm.io/). `make setup` prints the exact commands.
+For editing backend code outside Docker, install [uv](https://docs.astral.sh/uv/); for the web app, install Node.js 24 and [pnpm](https://pnpm.io/) (see `web/README.md`). `make setup` prints the exact commands.
 
 No API keys are needed for development: storage uses a local folder and the AI uses a built-in fake. Never use real customer or business data while developing; use the sample businesses in `backend/tests/fixtures/`.
 
